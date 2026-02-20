@@ -64,7 +64,7 @@ Terminal states:
 
 For a visual diagram, see:
 
-[State Machine Diagram](state_machine.svg)
+[State Machine Diagram](state_diagram.svg)
 
 ---
 
