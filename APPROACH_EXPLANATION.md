@@ -1,51 +1,78 @@
-Overview
-This project prevents invalid order state transitions using a structured state machine combined with role-based validation.
-The goal is to ensure that orders move through a controlled and predictable lifecycle while preventing unauthorized or logically incorrect updates.
+# Approach Explanation
 
-State Machine Strategy
-The order lifecycle is modeled as a finite state machine.
-Each state explicitly defines which next states are allowed. When a status update request is received, the system:
-1.Fetches the current state from the database
-2.Checks whether the requested next state is valid
-3.Rejects the request if the transition is not allowed
+## Overview
+
+The system prevents invalid order state transitions by combining a centralized state machine with strict role-based validation.
+
+This ensures that orders follow a predictable and controlled lifecycle.
+
+---
+
+## State Machine Design
+
+The lifecycle is modeled as a finite state machine.
+
+Each state explicitly defines which next states are allowed. Transitions that are not defined are automatically rejected.
 
 This prevents:
-->Skipping states
-->Reverting to previous states
-->Transitioning from terminal states
-->Jumping directly to final states
 
-All transition rules are centralized to keep the logic consistent and maintainable.
+- Skipping intermediate states
+- Reverting to previous states
+- Moving from terminal states
+- Jumping directly to final states
 
-Role-Based Validation
-In addition to state validation, the system enforces role-based permissions.
-Customers can cancel orders (in allowed states)
-Restaurants can accept, reject, and prepare orders
-Drivers can pick up and deliver orders
-A request is processed only if the role is authorized to perform the action.
+All transition rules are centralized to maintain consistency.
 
-Two-Layer Validation
-Every update follows this sequence:
-1.Role validation
-2.State transition validation
+---
 
-If either validation fails, the request is rejected and no database changes are made.
+## Role-Based Authorization
 
-If both succeed:
-The order status is updated
-The transition is recorded in the order_status_history table
-Audit Trail
+Each user role has clearly defined permissions:
 
-All successful transitions are stored in a separate history table, ensuring:
-->Traceability
-->Debugging support
-->Clear lifecycle tracking
+- Customers can cancel orders
+- Restaurants can accept, reject, and prepare orders
+- Drivers can pick up and deliver orders
 
-Conclusion
-Invalid state transitions are prevented through:
-->A centralized state machine
-->Strict role-based permissions
-->Two-step validation before updates
-->Persistent transition history
+If a role attempts an unauthorized action, the request is rejected before checking the transition.
 
-This approach ensures data integrity, predictable behavior, and proper coordination between customers, restaurants, and drivers.
+---
+
+## Two-Layer Validation
+
+Every update request follows two steps:
+
+1. Verify role permission
+2. Verify valid state transition
+
+Only if both validations pass:
+
+- The order status is updated
+- The transition is recorded in the order_status_history table
+
+If validation fails, no database changes occur.
+
+---
+
+## Audit Trail
+
+All successful transitions are stored in a separate history table.
+
+This provides:
+
+- Traceability
+- Lifecycle transparency
+- Debugging support
+- Data integrity
+
+---
+
+## Conclusion
+
+Invalid transitions are prevented through:
+
+- A centralized state machine
+- Strict role validation
+- Two-step transition verification
+- Persistent transition history
+
+This design ensures consistent order lifecycle management and reliable coordination between customers, restaurants, and drivers.
